@@ -31,7 +31,7 @@ SEATS = [
     ("编码工程师", "编码工程师"),
     ("审核官", "审核官"),
     ("验收官", "验收官"),
-    ("项目总监", "项目总监"),
+    ("开发项目总监", "开发项目总监"),
     ("总管", "总管"),
     ("总主脑", "Sciai 总主脑"),
 ]
@@ -254,7 +254,8 @@ def build():
         st = db_rows.get(pid)
         cards.append({
             "id": pid, "name": p.get("name"), "repo": repo, "stage": p.get("stage"),
-            "owner_bot": p.get("owner_bot"), "item": p.get("item"),
+            "owner_bot": p.get("owner_bot"), "owner_bot_id": p.get("owner_bot_id"),
+            "item": p.get("item"),
             "stations": st["stations"] if st else "未取到（opc-state.db 无该项目）",
             "tasks": st["tasks"] if st else [],
             "acceptance": st["acceptance"] if st else "未取到",

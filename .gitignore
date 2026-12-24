@@ -3,3 +3,4 @@
 *.db-wal
 serve.log
 __pycache__/
+cockpit.log
