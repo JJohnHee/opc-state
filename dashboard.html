@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OPC 状态驾驶舱</title>
+<style>
+  :root {
+    --bg: #0f1115; --panel: #171a21; --panel2: #1e222b; --line: #2a3040;
+    --text: #e6e9ef; --dim: #9aa4b8; --ok: #3ddc84; --warn: #f5c542; --bad: #f2545b; --accent: #5aa9f7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 14px/1.55 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; }
+  header { display: flex; align-items: baseline; gap: 16px; padding: 18px 24px;
+           border-bottom: 1px solid var(--line); background: var(--panel); }
+  header h1 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: .3px; }
+  header .meta { color: var(--dim); font-size: 12px; }
+  header .right { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+  main { padding: 20px 24px 48px; display: grid; gap: 18px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+  .tile .k { color: var(--dim); font-size: 12px; }
+  .tile .v { font-size: 26px; font-weight: 600; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .tile .s { color: var(--dim); font-size: 11px; margin-top: 2px; }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  section > h2 { margin: 0; padding: 12px 16px; font-size: 13px; font-weight: 600;
+                 color: var(--dim); letter-spacing: .6px; text-transform: uppercase;
+                 background: var(--panel2); border-bottom: 1px solid var(--line);
+                 display: flex; gap: 10px; align-items: center; }
+  section > h2 .count { margin-left: auto; font-weight: 400; letter-spacing: 0; text-transform: none; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 9px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--dim); font-weight: 500; font-size: 12px; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: #1b1f28; }
+  code, .mono { font-family: "Cascadia Code", Consolas, monospace; font-size: 12px; }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px;
+          border: 1px solid var(--line); background: #202634; color: var(--dim); white-space: nowrap; }
+  .pill.ok { color: var(--ok); border-color: #1f5c3a; background: #12261b; }
+  .pill.warn { color: var(--warn); border-color: #5c4d1f; background: #261f12; }
+  .pill.bad { color: var(--bad); border-color: #5c1f24; background: #261214; }
+  .pill.acc { color: var(--accent); border-color: #1f3f5c; background: #121c26; }
+  .muted { color: var(--dim); }
+  .empty { padding: 16px; color: var(--dim); }
+  .err { margin: 0 0 14px; padding: 12px 16px; border-radius: 8px; background: #261214;
+         border: 1px solid #5c1f24; color: #ffb3b7; }
+  button { background: #202634; color: var(--text); border: 1px solid var(--line);
+           border-radius: 6px; padding: 5px 12px; font-size: 12px; cursor: pointer; }
+  button:hover { background: #27303f; }
+  .bar { height: 6px; background: #202634; border-radius: 3px; overflow: hidden; margin-top: 8px; }
+  .bar > i { display: block; height: 100%; background: var(--ok); }
+</style>
+</head>
+<body>
+<header>
+  <h1>OPC 状态驾驶舱</h1>
+  <span class="meta" id="endpoint">读取中…</span>
+  <div class="right">
+    <button id="refresh" type="button">刷新</button>
+  </div>
+</header>
+<main>
+  <div id="err"></div>
+
+  <div class="tiles" id="tiles"></div>
+
+  <section>
+    <h2>项目状态 <span class="count" id="cnt-projects"></span></h2>
+    <table>
+      <thead><tr><th>项目</th><th>repo</th><th>总监</th><th>阶段</th><th>任务</th><th>验收</th><th>最近心跳</th></tr></thead>
+      <tbody id="tb-projects"></tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Agent（5 角色共享池 + 常驻）<span class="count" id="cnt-agents"></span></h2>
+    <table>
+      <thead><tr><th>ID</th><th>角色</th><th>模型</th><th>bot</th><th>状态</th><th>池</th></tr></thead>
+      <tbody id="tb-agents"></tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>节点在线 <span class="count" id="cnt-nodes"></span></h2>
+    <table>
+      <thead><tr><th>ID</th><th>名称</th><th>host</th><th>类型</th><th>在线</th><th>最近可见</th></tr></thead>
+      <tbody id="tb-nodes"></tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>待办（未完成任务）<span class="count" id="cnt-tasks"></span></h2>
+    <table>
+      <thead><tr><th>任务</th><th>项目</th><th>标题</th><th>状态</th><th>站</th><th>commit</th></tr></thead>
+      <tbody id="tb-tasks"></tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>验收 <span class="count" id="cnt-acc"></span></h2>
+    <table>
+      <thead><tr><th>项目</th><th>AC</th><th>判据</th><th>结论</th><th>基线</th><th>commit</th><th>验收时间</th></tr></thead>
+      <tbody id="tb-acc"></tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>最近执行记录 <span class="count" id="cnt-exec"></span></h2>
+    <table>
+      <thead><tr><th>时间</th><th>项目</th><th>站</th><th>状态</th><th>产物</th><th>证据</th></tr></thead>
+      <tbody id="tb-exec"></tbody>
+    </table>
+  </section>
+</main>
+
+<script>
+const SOURCES = [
+  "http://127.0.0.1:8787/status",
+  "./status.json"
+];
+
+const esc = (v) => String(v == null ? "—" : v)
+  .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+function pill(text, cls) {
+  return `<span class="pill ${cls || ""}">${esc(text)}</span>`;
+}
+
+function verdictClass(v) {
+  return v === "PASS" ? "ok" : v === "FAIL" ? "bad" : v === "PARTIAL" ? "warn" : "";
+}
+
+function statusClass(s) {
+  const u = String(s || "").toUpperCase();
+  if (["DONE", "OK", "IDLE"].includes(u)) return "ok";
+  if (["BLOCKED", "FAILED", "STALLED"].includes(u)) return "bad";
+  if (["REVIEW", "TEST", "ACCEPT", "IN_PROGRESS", "WORKING", "TODO"].includes(u)) return "warn";
+  return "";
+}
+
+function row(cells) {
+  return "<tr>" + cells.map(c => `<td>${c}</td>`).join("") + "</tr>";
+}
+
+function render(d) {
+  document.getElementById("endpoint").textContent =
+    `数据源 ${d.__source || ""} · 生成于 ${d.generated_at || "—"}`;
+
+  const ov = d.project_overview || [];
+  const ac = d.ac_summary || {};
+  const tiles = [
+    { k: "项目", v: (d.projects || []).length, s: "已注册" },
+    { k: "节点在线", v: `${d.nodes_online ?? 0}/${d.nodes_total ?? 0}`, s: "online / total" },
+    { k: "待办任务", v: (d.open_tasks || []).length, s: "未完成" },
+    { k: "验收通过", v: `${ac.pass ?? 0}/${ac.total ?? 0}`, s: `待验 ${ac.pending ?? 0} · 未过 ${ac.fail ?? 0}` },
+    { k: "Agent", v: (d.agents || []).length, s: "共享池 + 常驻" }
+  ];
+  document.getElementById("tiles").innerHTML = tiles.map(t =>
+    `<div class="tile"><div class="k">${esc(t.k)}</div><div class="v">${esc(t.v)}</div><div class="s">${esc(t.s)}</div></div>`
+  ).join("");
+
+  const byId = Object.fromEntries(ov.map(p => [p.id, p]));
+  document.getElementById("cnt-projects").textContent = `${(d.projects || []).length} 条`;
+  document.getElementById("tb-projects").innerHTML = (d.projects || []).length
+    ? (d.projects || []).map(p => {
+        const o = byId[p.id] || {};
+        const acc = o.ac_count ? `${o.ac_pass || 0}/${o.ac_count}` : "—";
+        return row([
+          `<strong>${esc(p.name)}</strong><br><span class="mono muted">${esc(p.id)}</span>`,
+          `<span class="mono">${esc(p.repo)}</span>`,
+          esc(p.owner_bot),
+          pill(p.stage, "acc"),
+          `${o.open_tasks ?? 0} 待办 / ${o.task_count ?? 0} 总`,
+          acc,
+          `<span class="mono muted">${esc(o.last_heartbeat || p.updated_at)}</span>`
+        ]);
+      }).join("")
+    : `<tr><td colspan="7" class="empty">暂无项目</td></tr>`;
+
+  document.getElementById("cnt-agents").textContent = `${(d.agents || []).length} 个`;
+  document.getElementById("tb-agents").innerHTML = (d.agents || []).length
+    ? (d.agents || []).map(a => row([
+        `<span class="mono">${esc(a.id)}</span>`,
+        esc(a.role || a.name),
+        `<span class="mono">${esc(a.model)}</span>`,
+        esc(a.bot),
+        pill(a.status, statusClass(a.status)),
+        a.shared_pool ? pill("共享", "acc") : pill("专属")
+      ])).join("")
+    : `<tr><td colspan="6" class="empty">暂无 agent</td></tr>`;
+
+  const nodes = d.nodes || [];
+  const online = nodes.filter(n => n.online).length;
+  document.getElementById("cnt-nodes").textContent = `${online}/${nodes.length} 在线`;
+  document.getElementById("tb-nodes").innerHTML = nodes.length
+    ? nodes.map(n => row([
+        `<span class="mono">${esc(n.id)}</span>`, esc(n.name), `<span class="mono">${esc(n.host)}</span>`,
+        esc(n.kind), n.online ? pill("在线", "ok") : pill("离线", "bad"),
+        `<span class="mono muted">${esc(n.last_seen_at)}</span>`
+      ])).join("")
+    : `<tr><td colspan="6" class="empty">暂无节点</td></tr>`;
+
+  const tasks = d.open_tasks || [];
+  document.getElementById("cnt-tasks").textContent = `${tasks.length} 条`;
+  document.getElementById("tb-tasks").innerHTML = tasks.length
+    ? tasks.map(t => row([
+        `<span class="mono">${esc(t.id)}</span>`, `<span class="mono muted">${esc(t.project_id)}</span>`,
+        esc(t.title), pill(t.status, statusClass(t.status)), esc(t.station),
+        `<span class="mono muted">${esc((t.commit_sha || "").slice(0, 8))}</span>`
+      ])).join("")
+    : `<tr><td colspan="6" class="empty">无待办</td></tr>`;
+
+  const accRows = d.acceptance || [];
+  document.getElementById("cnt-acc").textContent = `${accRows.length} 条`;
+  document.getElementById("tb-acc").innerHTML = accRows.length
+    ? accRows.map(a => row([
+        `<span class="mono muted">${esc(a.project_id)}</span>`, `<span class="mono">${esc(a.ac_id)}</span>`,
+        esc(a.criterion), pill(a.verdict, verdictClass(a.verdict)), esc(a.baseline_version),
+        `<span class="mono muted">${esc((a.commit_sha || "").slice(0, 8))}</span>`,
+        `<span class="mono muted">${esc(a.verified_at)}</span>`
+      ])).join("")
+    : `<tr><td colspan="7" class="empty">暂无验收条目</td></tr>`;
+
+  const ex = d.recent_executions || [];
+  document.getElementById("cnt-exec").textContent = `${ex.length} 条最近`;
+  document.getElementById("tb-exec").innerHTML = ex.length
+    ? ex.map(e => row([
+        `<span class="mono muted">${esc((e.created_at || "").replace("T", " ").replace("Z", ""))}</span>`,
+        `<span class="mono muted">${esc(e.project_id)}</span>`,
+        esc(e.station), pill(e.status, statusClass(e.status)),
+        `<span class="mono">${esc(e.artifact_path)}</span><br><span class="mono muted">${esc((e.commit_sha || "").slice(0, 8))}</span>`,
+        esc(e.evidence)
+      ])).join("")
+    : `<tr><td colspan="6" class="empty">暂无执行记录</td></tr>`;
+}
+
+async function load() {
+  const errBox = document.getElementById("err");
+  errBox.innerHTML = "";
+  for (const src of SOURCES) {
+    try {
+      const res = await fetch(src, { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      data.__source = src;
+      render(data);
+      return;
+    } catch (e) {
+      if (src === SOURCES[SOURCES.length - 1]) {
+        errBox.innerHTML = `<div class="err">读取状态失败：已尝试 ${SOURCES.map(s => `<code>${esc(s)}</code>`).join("、")}。
+          先运行 <code>python opc-state.py serve --port 8787</code>，或生成静态 <code>status.json</code>。错误：${esc(e.message)}</div>`;
+      }
+    }
+  }
+}
+
+document.getElementById("refresh").addEventListener("click", load);
+load();
+setInterval(load, 30000);
+</script>
+</body>
+</html>
