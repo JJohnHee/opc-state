@@ -1,0 +1,158 @@
+{
+ "generated_at": "2026-12-24T21:50:57Z",
+ "seats": [
+  {
+   "seat": "需求拆解官",
+   "bot": "需求拆解官",
+   "state": "空闲",
+   "task": "—",
+   "last_activity": null,
+   "summary": "最近无在跑 worker"
+  },
+  {
+   "seat": "架构技术负责",
+   "bot": "架构技术负责",
+   "state": "空闲",
+   "task": "—",
+   "last_activity": null,
+   "summary": "最近无在跑 worker"
+  },
+  {
+   "seat": "编码工程师",
+   "bot": "编码工程师",
+   "state": "空闲",
+   "task": "—",
+   "last_activity": null,
+   "summary": "最近无在跑 worker"
+  },
+  {
+   "seat": "审核官",
+   "bot": "审核官",
+   "state": "空闲",
+   "task": "—",
+   "last_activity": null,
+   "summary": "最近无在跑 worker"
+  },
+  {
+   "seat": "验收官",
+   "bot": "验收官",
+   "state": "空闲",
+   "task": "—",
+   "last_activity": null,
+   "summary": "最近无在跑 worker"
+  },
+  {
+   "seat": "项目总监",
+   "bot": "项目总监",
+   "state": "空闲",
+   "task": "—",
+   "last_activity": null,
+   "summary": "最近无在跑 worker"
+  },
+  {
+   "seat": "总管",
+   "bot": "总管",
+   "state": "在跑",
+   "task": "新令：Alma 旧料盘点（docs/ALMA-ASSETS.md）+ 直接接入 2 条实测",
+   "last_activity": "2026-12-24T21:19:45Z",
+   "summary": "worker working · project-director-charter"
+  },
+  {
+   "seat": "总主脑",
+   "bot": "Sciai 总主脑",
+   "state": "等回报",
+   "task": "GitHub org sciai-opc 授权（可选）",
+   "last_activity": "2026-12-24T21:31:32Z",
+   "summary": "item #41 in_progress"
+  }
+ ],
+ "projects": [
+  {
+   "id": "ai-dev-team",
+   "name": "AI 智能体开发团队",
+   "repo": "JJohnHee/sciai-ai-dev-team",
+   "stage": "team-onboarding",
+   "owner_bot": "总管",
+   "item": 35,
+   "stations": {
+    "需求拆解": "未开始",
+    "架构": "未开始",
+    "编码": "未开始",
+    "审核": "未开始",
+    "验收": "未开始"
+   },
+   "tasks": [],
+   "acceptance": "无验收条目",
+   "prs": [],
+   "checks": "无 open PR"
+  },
+  {
+   "id": "sciai-pilot",
+   "name": "试点项目：projects.json 索引工具",
+   "repo": "JJohnHee/sciai-pilot-index",
+   "stage": "编码站进行中",
+   "owner_bot": "总管（兼任，试点期不新建 bot）",
+   "item": 35,
+   "stations": {
+    "需求拆解": "未开始",
+    "架构": "已完成（执行记录）",
+    "编码": "0/2 完成",
+    "审核": "未开始",
+    "验收": "未开始"
+   },
+   "tasks": [
+    {
+     "id": "T1",
+     "title": "实现 pindex list + validate",
+     "status": "IN_PROGRESS",
+     "station": "编码",
+     "commit_sha": null
+    },
+    {
+     "id": "T2",
+     "title": "自测用例（正常/缺字段/重复 id/非法输入）",
+     "status": "TODO",
+     "station": "编码",
+     "commit_sha": null
+    }
+   ],
+   "acceptance": "0/4 PASS",
+   "prs": [],
+   "checks": "无 open PR"
+  },
+  {
+   "id": "project-2-placeholder",
+   "name": "项目2（占位，待业主给真实需求）",
+   "repo": null,
+   "stage": "awaiting-requirements",
+   "owner_bot": "未物化（待需求到位后按 TEAM.md §10 物化条件评估）",
+   "item": null,
+   "stations": "未取到（opc-state.db 无该项目）",
+   "tasks": [],
+   "acceptance": "未取到",
+   "prs": [],
+   "checks": "无 open PR"
+  }
+ ],
+ "needs_you": [
+  {
+   "bot": "科研部门经理",
+   "number": 27,
+   "title": "科研五线只读基线 2026-12-16",
+   "status": "needs_you",
+   "wait": null
+  }
+ ],
+ "blocked_workers": [],
+ "worktrees": {
+  "total": 43,
+  "active": 1,
+  "live_terminals": 2
+ },
+ "counts": {
+  "bots": 32,
+  "items": 17
+ },
+ "projects_source": "C:\\Users\\idmin.DESKTOP-031B2SI\\orca\\workspaces\\sciai-ai-dev-team\\project-director-charter\\projects.json",
+ "errors": []
+}

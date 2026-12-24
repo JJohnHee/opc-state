@@ -65,3 +65,19 @@ python seed_real.py
 - 只读接口：`serve` 只实现 `GET /status`，不提供任何写方法；写只能通过 CLI 本地落库
 - 时间统一 UTC；不存凭据、token、密钥
 - 证据必填：`executions.evidence` 写实测命令与回显摘要，不写「应该能跑」
+
+## 驾驶舱 cockpit（实时只读看板）
+
+```bash
+python collector.py                              # 采一次，写 cockpit-data.json
+python collector.py --serve --port 8899 --refresh 30   # 起服务并每 30s 后台刷新缓存
+```
+
+- 页面 `http://127.0.0.1:8899/cockpit.html`（30 秒轮询 `/cockpit`）
+- 数据源全部实调：`orca bot list --json`、`orca bot item list --bot <每个 bot> --json`、
+  `orca bot work list --bot <每个 bot> --json`、`orca worktree ps --json`、
+  `gh pr list --repo <repo> --json`、sciai-ai-dev-team 的 `projects.json`、本仓 `opc-state.db`
+- 三区：① 工位卡（8 个角色：在跑/等回报/空闲 + 当前任务 + 最近活动）；② 项目卡（阶段、五站进度、
+  PR 与检查、验收）；③ 待业主处理与卡点
+- 读不到就写「未取到」并进 `errors`，页面顶部红框列出，绝不编造
+- 响应头 `X-Data-Age-Seconds` 表示当前缓存数据龄；采集本身约 30s，故用后台线程刷新、请求只读缓存
