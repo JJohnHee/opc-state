@@ -165,18 +165,22 @@ function render(d){
     : "";
 }
 
+let latestRefresh = 0;
 async function load(){
+  const refresh = ++latestRefresh;
   for (const src of SRC){
     try{
       const r = await fetch(src, {cache:"no-store"});
       if (!r.ok) throw new Error("HTTP " + r.status);
       const d = await r.json();
+      if (refresh !== latestRefresh) return;
       d.__src = src;
       render(d);
       document.getElementById("dot").className = "dot";
       document.getElementById("healthText").textContent = "实时 · " + new Date().toLocaleTimeString();
       return;
     }catch(e){
+      if (refresh !== latestRefresh) return;
       if (src === SRC[SRC.length-1]){
         document.getElementById("dot").className = "dot stale";
         document.getElementById("healthText").textContent = "数据源不可达";
